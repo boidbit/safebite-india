@@ -83,6 +83,7 @@ ${body}
         <h4>Product</h4>
         <a href="/products/">All products</a>
         <a href="/rankings/">Rankings by category</a>
+        <a href="/ingredients/">Ingredient guides</a>
         <a href="${PLAY_URL}" target="_blank" rel="noopener">Android app (Google Play)</a>
         <a href="${APP_URL}">Open the web app</a>
         <a href="/how-we-score/">How we score</a>

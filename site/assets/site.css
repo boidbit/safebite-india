@@ -457,3 +457,16 @@ footer .fine { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--
   .nav-links a.nav-cta { padding: 8px 14px; font-size: 13.5px; }
   .h-ctas .play-btn { width: 100%; justify-content: center; }
 }
+
+/* Ingredient guides (/ingredients/) */
+.ing-guides { list-style: none; padding: 0; margin: 0 0 24px; }
+.ing-guides li { padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.ing-guides a { font-size: 20px; text-decoration: none; }
+.ing-guides a:hover { text-decoration: underline; }
+.ing-products { list-style: none; padding: 0; margin: 14px 0 0; }
+.ing-products li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--hair); }
+.ing-products a { color: var(--ink); text-decoration: none; }
+.ing-products a:hover { text-decoration: underline; }
+.ing-products span { font-family: var(--mono); font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.ing-sources { padding-left: 20px; }
+.ing-sources a { word-break: break-word; }

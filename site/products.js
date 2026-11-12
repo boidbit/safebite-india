@@ -6,6 +6,7 @@
 // often", never "harmful product" or "avoid" -- the page names a real brand
 // in search results. No star ratings or review markup either.
 import { APP_URL, CONTACT_EMAIL, esc } from './layout.js';
+import { guidesFor, ingredientPath } from './ingredients.js';
 import { isJunkIngredient } from '../src/services/typoIngredient.js';
 import { findCategoryForProduct } from '../src/services/productCache.js';
 import { verdictFor } from '../src/services/scoringEngine.js';
@@ -185,6 +186,9 @@ export function productPage(p, { alternatives = [], api = null } = {}) {
       ${fine.length ? `<section class="p-sec"><h2>${flagged.length ? 'The rest check out' : 'Every ingredient checks out'} <span class="p-count">${fine.length}</span></h2>
         <p class="p-note">Tap one to see why.</p>
         <div class="chips">${fineChips(fine)}</div></section>` : ''}
+
+      ${guidesFor(ings).length ? `<section class="p-sec"><h2>Read more</h2>
+        <p class="p-note">${guidesFor(ings).map((g) => `<a href="${ingredientPath(g)}">${esc(g.name)}: what it is and what the research says</a>`).join(' · ')}</p></section>` : ''}
 
       ${alternatives.length ? `<section class="p-sec"><h2>Higher-scoring options</h2>
         <div class="examples p-alts">${alternatives.map((a) => `<a class="ex" href="${productPath(a)}">

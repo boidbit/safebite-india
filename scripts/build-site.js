@@ -19,6 +19,7 @@ import notFound from '../site/pages/not-found.js';
 import rankings, { buildRankings, buildSwaps } from '../site/pages/rankings.js';
 import { verdictFor } from '../src/services/scoringEngine.js';
 import { assignSlugs, productPage, productPath, productsDirectory, alternativesFor } from '../site/products.js';
+import { INGREDIENTS, ingredientPage, ingredientsIndex, ingredientStats } from '../site/ingredients.js';
 
 // SITE_OUT / SITE_CACHE: a local preview can build outside the repo (the
 // project folder is synced to OneDrive).
@@ -109,6 +110,9 @@ const slimIngredient = (i) => ({ name: i.name, status: i.status, reason: i.reaso
 
 const productUrls = [];
 let productCount = 0;
+// Per ingredient guide: how many built products list it (filled below when
+// product pages are built; without them the guides just leave that part out).
+let ingredientStat = new Map();
 if (productsArg) {
   const { supabase } = await import('../src/services/supabaseClient.js');
   // The whole approved catalog, slim (slugs, alternatives, the directory).
@@ -208,6 +212,9 @@ if (productsArg) {
   fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
 
+  // Only from a full build: a sample of products would make the shares meaningless.
+  if (productsArg === 'all') ingredientStat = ingredientStats(chosen.map((p) => ({ ...p, ingredients: cache[p.id]?.ingredients })), productPath);
+
   const built = new Set();
   for (const p of chosen) {
     const page = productPage({ ...p, ...cache[p.id] }, { alternatives: alternativesFor(p, catalog), api: { url: process.env.VITE_SUPABASE_URL, key: process.env.VITE_SUPABASE_ANON_KEY } });
@@ -247,10 +254,18 @@ for (const make of [...PAGES, notFound]) {
   built.push(page.path);
 }
 
+// Ingredient guides (/ingredients/, /ingredients/<slug>/).
+const guidePages = [ingredientsIndex(), ...INGREDIENTS.map((g) => ingredientPage(g, ingredientStat.get(g.slug)))];
+for (const page of guidePages) {
+  write(page.path, layout(page));
+  built.push(page.path);
+}
+
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${PAGES.map((m) => `  <url><loc>${SITE_URL}${m({ stats }).path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${guidePages.map((g) => `  <url><loc>${SITE_URL}${g.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 ${productUrls.map((u) => `  <url><loc>${SITE_URL}${u.path}</loc><lastmod>${u.lastmod || today}</lastmod></url>`).join('\n')}
 </urlset>
 `);
