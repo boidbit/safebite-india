@@ -28,7 +28,7 @@ const GA_TAG = `<script async src="https://www.googletagmanager.com/gtag/js?id=G
   gtag('config', 'G-C77145W3R7');
 </script>`;
 
-export function layout({ path, title, description, body, scripts = [], ogImage = `${SITE_URL}/assets/app-score.webp` }) {
+export function layout({ path, title, description, body, scripts = [], styles = [], noindex = false, ogImage = `${SITE_URL}/assets/app-score.webp` }) {
   const url = `${SITE_URL}${path}`;
   const fullTitle = path === '/' ? title : `${title} · FoodGuard India`;
   return `<!doctype html>
@@ -41,7 +41,7 @@ ${GA_TAG}
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}" />
 <link rel="canonical" href="${url}" />
-<meta property="og:type" content="website" />
+${noindex ? '<meta name="robots" content="noindex" />\n' : ''}<meta property="og:type" content="website" />
 <meta property="og:site_name" content="FoodGuard India" />
 <meta property="og:title" content="${esc(fullTitle)}" />
 <meta property="og:description" content="${esc(description)}" />
@@ -53,6 +53,7 @@ ${GA_TAG}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/assets/site.css" />
+${styles.map((href) => `<link rel="stylesheet" href="${href}" />`).join('')}
 ${path === '/' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'FoodGuard India', operatingSystem: 'ANDROID', applicationCategory: 'HealthApplication', url: PLAY_URL, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } })}</script>` : ''}
 </head>
 <body>

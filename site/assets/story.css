@@ -1,0 +1,99 @@
+/* /story/ -- the scroll-told preview (site/pages/story.js, assets/story.js).
+   Each [data-scene] is a tall section with a sticky stage inside; story.js
+   writes the scene's scroll progress (0..1) to --p on it. Without the script,
+   or with reduced motion, html has no .st-on: every scene is one ordinary
+   screen showing its end state (--p stays 1). */
+
+.st { --navh: 63px; }
+.st section { padding: 0; }
+.st-scene { --p: 1; position: relative; }
+.st-on .st-scene { height: calc(var(--len, 2) * 100svh); }
+.st-stick { position: relative; min-height: calc(100svh - var(--navh)); display: grid; align-items: center; overflow: hidden; padding: 40px max(24px, 5vw); gap: 32px; }
+.st-on .st-stick { position: sticky; top: var(--navh); height: calc(100svh - var(--navh)); min-height: 0; }
+
+.st-kick { margin: 0 0 14px; font-size: 12.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--saffron); }
+.st-big { font-family: var(--display); font-weight: 800; font-size: clamp(44px, 8.4vw, 120px); line-height: .95; letter-spacing: -0.035em; margin: 0; }
+.st-big em { font-style: italic; font-weight: 600; color: var(--saffron); }
+.st-mid { font-size: clamp(30px, 4.6vw, 64px); }
+.st-num { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(88px, 17vw, 240px); line-height: .85; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.st-small { max-width: 34em; font-size: 15px; color: var(--on-dark-2); }
+.st-note { position: absolute; left: 0; right: 0; bottom: 18px; margin: 0; text-align: center; font-size: 13px; color: var(--on-dark-2); }
+
+/* 1. The pack turns over. --t is the turn: it happens in the middle of the scroll. */
+.st-turn { background: radial-gradient(ellipse at 70% 40%, #17734a, var(--forest-3) 70%); color: var(--cream); }
+.st-turn .st-stick { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); --t: clamp(0, (var(--p) - .18) / .5, 1); }
+.st-turn-words .st-big { display: grid; }
+.st-turn-words .st-big > span { grid-area: 1 / 1; }
+.st-a { opacity: clamp(0, 1 - var(--t) * 2.6, 1); transform: translateY(calc(var(--t) * -40px)); }
+.st-b { opacity: clamp(0, (var(--t) - .62) * 2.6, 1); transform: translateY(calc((1 - var(--t)) * 40px)); }
+.st-pack { width: min(340px, 64vw, 46svh); justify-self: center; }
+.st-pack .pack-in { animation: none; transform: rotateY(calc(var(--t) * 180deg - 8deg)) rotateX(4deg) rotateZ(calc(sin(var(--t) * 3.1416) * -6deg)) scale(calc(1 + sin(var(--t) * 3.1416) * .08)); }
+.st-pack .pb-stick { opacity: clamp(0, (var(--t) - .8) * 5, 1); transform: rotate(-2.5deg) scale(calc(1.6 - clamp(0, (var(--t) - .8) * 5, 1) * .6)); }
+
+/* 2. The glass: mango pours in first, then the rest. */
+.st-glass { background: var(--cream); color: var(--ink); }
+.st-glass .st-stick { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); --m: clamp(0, var(--p) * 2.4, 1); --r: clamp(0, (var(--p) - .45) * 2.6, 1); }
+.st-glass .st-num { color: var(--saffron-2); }
+.st-glass .st-big em { color: var(--ink-3); opacity: var(--r); }
+.st-cup { justify-self: center; position: relative; width: min(210px, 42vw); height: min(400px, 52svh); border-radius: 6px 6px 34px 34px; background: linear-gradient(90deg, #e6dcc8, #f3ecdd 30%, #e9e0cd); box-shadow: inset 0 0 0 4px rgba(27, 26, 23, .16); clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%); overflow: hidden; }
+.st-fill { position: absolute; left: 0; right: 0; display: grid; place-items: center; overflow: hidden; }
+.st-fill span { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.st-mango { bottom: 0; height: calc(19.5% * var(--m)); background: linear-gradient(180deg, #f7b52c, #e8871a); color: #6b3500; }
+.st-rest { bottom: 19.5%; height: calc(80.5% * var(--r)); background: radial-gradient(circle, rgba(255, 255, 255, .9) 1.2px, transparent 1.6px) 0 0 / 14px 14px, linear-gradient(180deg, rgba(255, 228, 170, .5), rgba(250, 205, 130, .65)); color: var(--ink-3); }
+.st-glass .st-kick { color: var(--saffron-2); }
+
+/* 3. The label, decoded one word at a time. The selection box is an editor's. */
+.st-decode { background: var(--paper); color: var(--ink); }
+.st-decode-in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; max-width: 1200px; width: 100%; margin: 0 auto; }
+.st-label { background: var(--card); border-radius: 24px; padding: clamp(22px, 3.4vw, 44px); box-shadow: 0 30px 60px rgba(27, 26, 23, .12); }
+.st-label-k { margin: 0 0 14px; font-size: 11.5px; font-weight: 800; letter-spacing: .18em; color: var(--ink-3); }
+.st-label-t { margin: 0; font-family: var(--mono); font-size: clamp(16px, 2vw, 25px); line-height: 1.9; color: var(--ink-2); }
+.st-term { position: relative; padding: 2px 4px; border-radius: 2px; transition: background .3s, color .3s, outline-color .3s; outline: 2px solid transparent; outline-offset: 2px; }
+.st-h { position: absolute; width: 8px; height: 8px; background: #fff; border: 2px solid #2b5cff; opacity: 0; transition: opacity .3s; }
+.st-h.tl { top: -7px; left: -7px; } .st-h.tr { top: -7px; right: -7px; } .st-h.bl { bottom: -7px; left: -7px; } .st-h.br { bottom: -7px; right: -7px; }
+.st-term.on { outline-color: #2b5cff; background: rgba(43, 92, 255, .1); color: var(--ink); font-weight: 600; }
+.st-term.on .st-h { opacity: 1; }
+.st-term.seen { background: var(--saffron-soft); color: #8a3b0a; }
+.st-term.seen.ok { background: var(--leaf-soft); color: var(--forest); }
+.st-calls { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.st-call { display: grid; gap: 4px; padding: 18px 20px; border-radius: 18px; border-left: 5px solid var(--t-poor); background: var(--card); transition: opacity .35s, transform .35s; }
+.st-call.st-ok { border-left-color: var(--t-excellent); }
+.st-call b { font-family: var(--display); font-size: clamp(20px, 2.2vw, 28px); line-height: 1.1; }
+.st-call span { color: var(--ink-2); font-size: 15.5px; }
+.st-on .st-call { opacity: 0; transform: translateY(16px); }
+.st-on .st-call.past { opacity: .45; transform: none; }
+.st-on .st-call.on { opacity: 1; transform: none; box-shadow: 0 18px 40px rgba(27, 26, 23, .12); }
+.st-step-no { position: absolute; right: max(24px, 5vw); bottom: 18px; margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
+html:not(.st-on) .st-step-no { display: none; }
+
+/* 4. A year of sugar, one cube a day. */
+.st-year { background: #120f0b; color: var(--cream); }
+.st-year .st-stick { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); --e: clamp(0, (var(--p) - .82) * 8, 1); }
+.st-day { font-size: clamp(64px, 12vw, 170px); }
+.st-tsp { margin: 10px 0 0; font-size: clamp(18px, 2.2vw, 26px); color: var(--on-dark); }
+.st-tsp b { font-family: var(--display); font-size: 1.5em; color: var(--saffron); font-variant-numeric: tabular-nums; }
+.st-end { margin-top: 26px; opacity: var(--e); transform: translateY(calc((1 - var(--e)) * 20px)); }
+.st-year .st-small { opacity: var(--e); }
+.st-jar { justify-self: center; width: min(320px, 64vw); height: auto; max-height: 56svh; }
+
+/* The ask. */
+.st-cta { background: var(--forest); color: var(--cream); padding: 120px 0 !important; text-align: center; }
+.st-cta p { max-width: 32em; margin: 24px auto 32px; color: var(--on-dark); font-size: 18px; }
+.st-cta .h-ctas { display: flex; gap: 22px; align-items: center; justify-content: center; flex-wrap: wrap; }
+
+/* Phones: words on top, the picture under them. */
+@media (max-width: 760px) {
+  .st-stick, .st-turn .st-stick, .st-glass .st-stick, .st-year .st-stick { grid-template-columns: 1fr; align-content: center; gap: 22px; padding: 24px 20px 44px; }
+  .st-glass .st-stick, .st-year .st-stick { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .st-glass-words, .st-year-words { grid-column: 1 / -1; }
+  .st-cup { grid-column: 1 / -1; height: 34svh; width: 150px; }
+  .st-jar { grid-column: 1 / -1; width: min(200px, 52vw); max-height: 30svh; }
+  .st-pack { width: min(230px, 58vw, 40svh); }
+  .st-decode-in { grid-template-columns: 1fr; gap: 18px; }
+  .st-calls { display: grid; }
+  .st-on .st-calls > * { grid-area: 1 / 1; }
+  .st-on .st-call.past { opacity: 0; }
+  .st-tsp { margin-top: 4px; }
+  .st-end { margin-top: 10px; }
+  .st-small { font-size: 13.5px; margin: 8px 0 0; }
+}

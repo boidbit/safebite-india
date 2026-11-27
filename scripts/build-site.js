@@ -16,6 +16,8 @@ import howWeScore from '../site/pages/how-we-score.js';
 import about from '../site/pages/about.js';
 import disclaimer from '../site/pages/disclaimer.js';
 import notFound from '../site/pages/not-found.js';
+// /story/: a preview, built but kept out of PAGES (so out of the sitemap) and noindex.
+import story from '../site/pages/story.js';
 import rankings, { buildRankings, buildSwaps } from '../site/pages/rankings.js';
 import { verdictFor } from '../src/services/scoringEngine.js';
 import { assignSlugs, productPage, productPath, productsDirectory, alternativesFor } from '../site/products.js';
@@ -248,7 +250,7 @@ if (productsArg) {
 }
 
 const built = [];
-for (const make of [...PAGES, notFound]) {
+for (const make of [...PAGES, story, notFound]) {
   const page = make({ stats });
   write(page.path, layout(page));
   built.push(page.path);
